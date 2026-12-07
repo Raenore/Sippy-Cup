@@ -13,6 +13,7 @@
 	<Script file="ResizableButtonText.lua"/>
 	<Script file="GreyButton.lua"/>
 	<Script file="RedButton.lua"/>
+	<Script file="DropdownButton.lua"/>
 	<Frame name="SippyCup_NineSliceFrameTemplate" mixin="SippyCup_NineSliceFrameMixin" virtual="true">
 		<Layers>
 			<Layer level="BACKGROUND" textureSubLevel="-1">
@@ -256,5 +257,56 @@
 				</FontString>
 			</Layer>
 		</Layers>
+	</SippyCupButton>
+
+	<Button name="SippyCup_SharedDropdownButtonTemplate" mixin="SippyCup_DropdownButtonMixin" inherits="SippyCup_ThreeSliceFrameTemplate" motionScriptsWhileDisabled="true" virtual="true">
+		<KeyValues>
+			<!--Blizzard-->
+			<KeyValue key="menuPoint" type="string" value="TOPLEFT"/>
+			<KeyValue key="menuPointX" type="number" value="0"/>
+			<KeyValue key="menuPointY" type="number" value="0"/>
+			<KeyValue key="menuRelativePoint" type="string" value="BOTTOMLEFT"/>
+
+			<!--Ours-->
+			<!--KeyValue key="style" type="string" value="grey"/--> <!--Use grey button-->
+			<!--KeyValue key="isFilter" type="boolean" value="true"/!--> <!--Use grey button but also show an arrow on the right-->
+		</KeyValues>
+		<Layers>
+			<Layer level="OVERLAY">
+				<FontString parentKey="Text" inherits="SippyCup_Font_Medium" justifyH="CENTER" maxLines="1">
+					<Color r="1" g="0.82" b="0"/>
+				</FontString>
+			</Layer>
+		</Layers>
+	</Button>
+
+	<SippyCupButton name="SippyCup_DropdownButtonTemplate" inherits="SippyCup_SharedDropdownButtonTemplate" virtual="true">
+		<Size x="192" y="24"/>
+	</SippyCupButton>
+
+	<SippyCupButton name="SippyCup_FilterButtonTemplate" inherits="SippyCup_SharedDropdownButtonTemplate" virtual="true">
+		<Size x="192" y="24"/>
+		<KeyValues>
+			<KeyValue key="style" value="grey" type="string"/>
+			<KeyValue key="isFilter" type="boolean" value="true"/>
+		</KeyValues>
+		<Frames>
+			<Button parentKey="ResetButton" hidden="true">
+				<Size x="24" y="24"/>
+				<Anchors>
+					<Anchor point="CENTER" relativeKey="$parent" relativePoint="TOPRIGHT" x="-2" y="-2"/>
+				</Anchors>
+				<Layers>
+					<Layer level="OVERLAY">
+						<Texture parentKey="Texture">
+							<Size x="24" y="24"/>
+							<Anchors>
+								<Anchor point="CENTER"/>
+							</Anchors>
+						</Texture>
+					</Layer>
+				</Layers>
+			</Button>
+		</Frames>
 	</SippyCupButton>
 </Ui>
