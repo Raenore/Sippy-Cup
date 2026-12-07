@@ -6,4 +6,5 @@
 ../SippyCup.xsd">
 
 	<Script file="Basic.lua"/>
+	<Script file="ItemUtil.lua"/>
 </Ui>
