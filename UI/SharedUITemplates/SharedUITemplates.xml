@@ -14,6 +14,8 @@
 	<Script file="GreyButton.lua"/>
 	<Script file="RedButton.lua"/>
 	<Script file="DropdownButton.lua"/>
+	<Script file="Slider.lua"/>
+
 	<Frame name="SippyCup_NineSliceFrameTemplate" mixin="SippyCup_NineSliceFrameMixin" virtual="true">
 		<Layers>
 			<Layer level="BACKGROUND" textureSubLevel="-1">
@@ -309,4 +311,81 @@
 			</Button>
 		</Frames>
 	</SippyCupButton>
+
+	<SippyCupButton name="SippyCup_StepperTemplate" mixin="SippyCup_StepperMixin" virtual="true">
+		<Size x="16" y="24"/>
+		<!--
+		<KeyValues>
+			<KeyValue key="delta" value="1" type="number"/>
+		</KeyValues>
+		-->
+		<Layers>
+			<Layer level="OVERLAY">
+				<Texture parentKey="Center">
+					<Size x="24" y="48"/>
+					<Anchors>
+						<Anchor point="CENTER"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+	</SippyCupButton>
+
+	<Button name="SippyCup_SliderTemplate" mixin="SippyCup_SliderMixin" motionScriptsWhileDisabled="true" virtual="true">
+		<Size x="192" y="24"/>
+		<Layers>
+			<Layer level="OVERLAY">
+				<FontString parentKey="ValueText" inherits="SippyCup_Font_Medium" justifyH="LEFT">
+					<Anchors>
+						<Anchor point="LEFT" relativeKey="$parent" relativePoint="RIGHT" x="8"/>
+					</Anchors>
+					<Color r="1" g="0.82" b="0"/>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Slider parentKey="Slider" orientation="HORIZONTAL" inherits="SippyCup_ThreeSliceFrameTemplate">
+				<Size y="24"/>
+				<Anchors>
+					<Anchor point="LEFT" relativeKey="$parent" relativePoint="LEFT" x="0"/>
+					<Anchor point="RIGHT" relativeKey="$parent" relativePoint="RIGHT" x="0"/>
+				</Anchors>
+				<ThumbTexture parentKey="Thumb">
+					<Size x="18" y="24"/>
+				</ThumbTexture>
+				<Layers>
+					<Layer level="OVERLAY">
+						<Texture parentKey="ThumbTexture">
+							<Size x="36" y="48"/>
+						</Texture>
+					</Layer>
+				</Layers>
+			</Slider>
+			<SippyCupButton parentKey="Back" inherits="SippyCup_StepperTemplate" hidden="true">
+				<KeyValues>
+					<KeyValue key="delta" value="-1" type="number"/>
+				</KeyValues>
+				<Anchors>
+					<Anchor point="LEFT"/>
+				</Anchors>
+			</SippyCupButton>
+			<SippyCupButton parentKey="Forward" inherits="SippyCup_StepperTemplate" hidden="true">
+				<KeyValues>
+					<KeyValue key="delta" value="1" type="number"/>
+				</KeyValues>
+				<Anchors>
+					<Anchor point="RIGHT"/>
+				</Anchors>
+			</SippyCupButton>
+		</Frames>
+		<Scripts>
+			<OnLoad method="OnLoad_Intrinsic"/>
+			<OnEnable method="OnEnable_Intrinsic"/>
+			<OnDisable method="OnDisable_Intrinsic"/>
+			<OnEnter method="OnEnter_Intrinsic"/>
+			<OnLeave method="OnLeave_Intrinsic"/>
+			<OnMouseDown method="OnMouseDown_Intrinsic"/>
+			<OnMouseUp method="OnMouseUp_Intrinsic"/>
+		</Scripts>
+	</Button>
 </Ui>
