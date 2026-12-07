@@ -11,6 +11,7 @@
 	<Script file="EditBox.lua"/>
 	<Script file="Checkbox.lua"/>
 	<Script file="ResizableButtonText.lua"/>
+	<Script file="GreyButton.lua"/>
 	<Frame name="SippyCup_NineSliceFrameTemplate" mixin="SippyCup_NineSliceFrameMixin" virtual="true">
 		<Layers>
 			<Layer level="BACKGROUND" textureSubLevel="-1">
@@ -224,6 +225,20 @@
 						<Anchor point="CENTER"/>
 					</Anchors>
 				</Texture>
+			</Layer>
+		</Layers>
+	</SippyCupButton>
+
+	<SippyCupButton name="SippyCup_GreyButtonTemplate" mixin="SippyCup_ResizableButtonTextMixin, SippyCup_GreyButtonMixin" inherits="SippyCup_ThreeSliceFrameTemplate" virtual="true">
+		<Size x="192" y="24"/>
+		<Layers>
+			<Layer level="OVERLAY">
+				<FontString parentKey="Text" inherits="SippyCup_Font_Medium" justifyH="CENTER" maxLines="1">
+					<Anchors>
+						<Anchor point="CENTER" y="0.5"/>
+					</Anchors>
+					<Color r="1" g="0.82" b="0"/>
+				</FontString>
 			</Layer>
 		</Layers>
 	</SippyCupButton>
