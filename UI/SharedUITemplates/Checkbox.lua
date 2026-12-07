@@ -82,3 +82,22 @@ end
 
 SC.UITemplates.SetWidgetInfo("checkbox", "SippyCupButton", "SippyCup_CheckboxTemplate", nil, true);
 
+local function CreateChildWidget(checkbox, childWidgetType, parent, childWidgetData, width)
+	local checkboxWidth = 24;
+	local gap = 12;
+	local childWidgetWidth = width - gap - checkboxWidth;
+	local widget = SC.UITemplates.CreateWidgetByType(childWidgetType, parent, childWidgetData, childWidgetWidth);
+	widget:SetPoint("LEFT", checkbox, "RIGHT", gap, 0);
+	checkbox:SetChildWidget(widget);
+	return widget;
+end
+
+local function Initializer_CheckboxSlider(checkbox, parent, data, width)
+	CreateChildWidget(checkbox, "slider", parent, data.sliderData, width);
+end
+SC.UITemplates.SetWidgetInfo("checkbox_slider", "SippyCupButton", "SippyCup_CheckboxTemplate", Initializer_CheckboxSlider, true);
+
+local function Initializer_CheckboxDropdown(checkbox, parent, data, width)
+	CreateChildWidget(checkbox, "dropdown", parent, data.dropdownData, width);
+end
+SC.UITemplates.SetWidgetInfo("checkbox_dropdown", "SippyCupButton", "SippyCup_CheckboxTemplate", Initializer_CheckboxDropdown, true);
