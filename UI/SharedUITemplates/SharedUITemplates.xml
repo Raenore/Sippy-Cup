@@ -6,4 +6,5 @@
 ../SippyCup.xsd">
 
 	<Include file="Font.xml"/>
+	<Script file="UITemplates.lua"/>
 </Ui>
