@@ -267,3 +267,133 @@ function ItemUtil.GetDataForTab(tabKey)
 
 	return tabData;
 end
+
+---Get a list of filtered item data.
+---@param tabKey SippyCupItemTabKey
+---@return SippyCupItemTabData
+function ItemUtil.GetFilteredDataForTab(tabKey)
+	local tabData = ItemUtil.GetDataForTab(tabKey);
+	if ItemUtil.IsAnyFilterApplied() then
+		---@type SippyCupItemTabData
+		local tbl = {
+			tabKey = tabKey,
+			total = 0;
+		};
+
+		local n = 0;
+
+		if FilterFlags.showConsumable and tabData.consumable then
+			if FilterFlags.ownedOnly then
+				local items = {};
+				local m = 0;
+				for _, data in ipairs(tabData.consumable) do
+					if data.firstItemID and GetItemCount(data.firstItemID) > 0 then
+						m = m + 1;
+						items[m] = data;
+					end
+				end
+				if m > 0 then
+					tbl.consumable = items;
+				end
+			else
+				tbl.consumable = tabData.consumable;
+			end
+		end
+
+		if FilterFlags.showToy and tabData.toy then
+			if FilterFlags.ownedOnly then
+				local items = {};
+				local m = 0;
+				for _, data in ipairs(tabData.toy) do
+					if data.firstItemID and PlayerHasToy(data.firstItemID) then
+						m = m + 1;
+						items[m] = data;
+					end
+				end
+				if m > 0 then
+					tbl.toy = items;
+				end
+			else
+				tbl.toy = tabData.toy;
+			end
+		end
+
+		tbl.total = n;
+
+		return tbl;
+	else
+		return tabData;
+	end
+end
+
+-- ============================================================================
+-- Filter Stuff
+-- ============================================================================
+
+local FilterFlagDefaultValues = {};
+for k, v in pairs(FilterFlags) do
+	FilterFlagDefaultValues[k] = v;
+end
+
+local FilterButtonLayout = {
+	{flag = "showConsumable", name = BAG_FILTER_CONSUMABLES},
+	{flag = "showToy", name = TOY_BOX},
+	{isDivider = true},
+	{flag = "ownedOnly", name = L.OWNED_ITEMS_ONLY},
+};
+
+local FilterButton;
+
+function ItemUtil.IsAnyFilterApplied()
+	for k, v in pairs(FilterFlags) do
+		if v ~= FilterFlagDefaultValues[k] then
+			return true;
+		end
+	end
+	return false;
+end
+
+function ItemUtil.ResetFilter()
+	if ItemUtil.IsAnyFilterApplied() then
+		for k, v in pairs(FilterFlagDefaultValues) do
+			FilterFlags[k] = v;
+		end
+		ItemUtil.UpdateFilterButton();
+	end
+end
+
+function ItemUtil.UpdateFilterButton()
+	if FilterButton and FilterButton.ResetButton then
+		FilterButton.ResetButton:SetShown(ItemUtil.IsAnyFilterApplied());
+	end
+end
+
+function ItemUtil.SetupFilterButton(dropdownButton)
+	if not FilterButton then
+		FilterButton = dropdownButton;
+		FilterButton.ResetButton:SetScript("OnClick", function()
+			ItemUtil.ResetFilter();
+			NewSettings.SettingsFrame:RefreshCurrentTab();
+		end);
+	end
+
+	dropdownButton:SetupMenu(function(_, root)
+		for _, v in ipairs(FilterButtonLayout) do
+			if v.isDivider then
+				root:CreateDivider();
+			else
+				local function GetChecked()
+					return FilterFlags[v.flag];
+				end
+
+				local function SetChecked(checked)
+					FilterFlags[v.flag] = not FilterFlags[v.flag];
+					ItemUtil.UpdateFilterButton();
+					NewSettings.SettingsFrame:RefreshCurrentTab();
+				end
+
+				root:CreateCheckbox(v.name, GetChecked, SetChecked);
+			end
+		end
+	end);
+end
