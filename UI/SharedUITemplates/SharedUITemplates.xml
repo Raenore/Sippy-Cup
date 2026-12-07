@@ -10,6 +10,7 @@
 	<Script file="Frame.lua"/>
 	<Script file="EditBox.lua"/>
 	<Script file="Checkbox.lua"/>
+	<Script file="ResizableButtonText.lua"/>
 	<Frame name="SippyCup_NineSliceFrameTemplate" mixin="SippyCup_NineSliceFrameMixin" virtual="true">
 		<Layers>
 			<Layer level="BACKGROUND" textureSubLevel="-1">
