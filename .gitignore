@@ -45,3 +45,4 @@ Thumbs.db
 
 # Code searches
 *.code-search
+/Resources/Settings

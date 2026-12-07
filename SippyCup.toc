@@ -81,4 +81,6 @@ UI\SettingsElements.lua
 UI\SettingsFrame.lua
 UI\SettingsFrame.xml
 
+UI\SharedUITemplates\IntrinsicTemplates.xml
+
 SippyCup.lua

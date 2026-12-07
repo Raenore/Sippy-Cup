@@ -1,0 +1,23 @@
+<!--
+	Copyright The Sippy Cup Authors
+	SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
+../SippyCup.xsd">
+	<Script file="ButtonIntrinsic.lua"/>
+
+	<Button name="SippyCupButton" mixin="SippyCup_ButtonIntrinsicMixin" motionScriptsWhileDisabled="true" intrinsic="true">
+		<Scripts>
+			<OnLoad method="OnLoad_Intrinsic"/>
+			<OnEnable method="OnEnable_Intrinsic"/>
+			<OnDisable method="OnDisable_Intrinsic"/>
+			<OnClick method="OnClick_Intrinsic"/>
+			<PostClick method="PostClick_Intrinsic"/>
+			<OnEnter method="OnEnter_Intrinsic"/>
+			<OnLeave method="OnLeave_Intrinsic"/>
+			<OnMouseDown method="OnMouseDown_Intrinsic"/>
+			<OnMouseUp method="OnMouseUp_Intrinsic"/>
+		</Scripts>
+	</Button>
+
+</Ui>
