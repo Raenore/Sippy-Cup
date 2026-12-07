@@ -9,6 +9,7 @@
 	<Script file="UITemplates.lua"/>
 	<Script file="Frame.lua"/>
 	<Script file="EditBox.lua"/>
+	<Script file="Checkbox.lua"/>
 	<Frame name="SippyCup_NineSliceFrameTemplate" mixin="SippyCup_NineSliceFrameMixin" virtual="true">
 		<Layers>
 			<Layer level="BACKGROUND" textureSubLevel="-1">
@@ -203,4 +204,26 @@
 			<KeyValue key="textRightInset" type="number" value="32"/>
 		</KeyValues>
 	</EditBox>
+
+	<SippyCupButton name="SippyCup_CheckboxTemplate" mixin="SippyCup_CheckboxMixin" virtual="true">
+		<Size x="24" y="24"/>
+		<Layers>
+			<Layer level="OVERLAY">
+				<Texture parentKey="CheckTexture" hidden="true">
+					<Size x="36" y="36"/>
+					<Anchors>
+						<Anchor point="CENTER"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+			<Layer level="BACKGROUND">
+				<Texture parentKey="Center">
+					<Size x="48" y="48"/>
+					<Anchors>
+						<Anchor point="CENTER"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+	</SippyCupButton>
 </Ui>
