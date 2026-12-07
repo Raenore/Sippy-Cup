@@ -97,3 +97,173 @@ local function GetFirstItemID(itemID)
 	end
 end
 
+---@param optionData SippyCupOption
+---@return SippyCupItemWidgetData widgetData
+local function ConvertOptionDataToWidgetData(optionData)
+	local auraID = optionData.auraID;
+	local name = optionData.name;
+
+	local widgetData = {
+		dataType = optionData.type,
+		label = name,
+		icon = optionData.icon,
+		itemID = optionData.itemID,
+		firstItemID = GetFirstItemID(optionData.itemID),
+		preExpiration = optionData.preExpiration,
+		unrefreshable = optionData.unrefreshable,
+		noAura = optionData.itemTrackable or optionData.spellTrackable,
+		cooldownMismatch = optionData.cooldownMismatch,
+		stacks = optionData.stacks,
+		buildAdded = optionData.buildAdded,
+	};
+
+	local checkboxProfileKey = auraID;
+
+	if optionData.stacks then
+		local sliderProfileKey = auraID;
+		widgetData.type = "slider";
+		widgetData.min = 1;
+		widgetData.max = optionData.maxStacks;
+		widgetData.step = 1;
+		--widgetData.tooltip = L.OPTIONS_SLIDER_TEXT and L.OPTIONS_SLIDER_TEXT:format(name) or nil;
+		widgetData.get = function()
+			local enabled = SC.Database:GetProfileSetting(checkboxProfileKey, "enable");
+			if enabled == false then
+				return 0;
+			end
+			return SC.Database:GetProfileSetting(sliderProfileKey, "desiredStacks");
+		end;
+		widgetData.set = function(val)
+			local enabled = val > 0;
+			SC.Database:SetProfileSetting(sliderProfileKey, "desiredStacks", val);
+			SC.Database:SetProfileSetting(checkboxProfileKey, "enable", enabled);
+			SC.Popups.Toggle(name, auraID, enabled);
+		end;
+	else
+		widgetData.type = "checkbox";
+		widgetData.get = function()
+			return SC.Database:GetProfileSetting(checkboxProfileKey, "enable");
+		end;
+		widgetData.set = function(val)
+			SC.Database:SetProfileSetting(checkboxProfileKey, "enable", val);
+			SC.Popups.Toggle(name, auraID, val);
+		end;
+	end
+	return widgetData;
+end
+
+---Get a list of item data (see ItemDataByTab).
+---@param tabKey SippyCupItemTabKey
+---@return SippyCupItemTabData tabData This is the unfiltered data which will never change.
+function ItemUtil.GetDataForTab(tabKey)
+	if ItemDataByTab[tabKey] then return ItemDataByTab[tabKey]; end
+
+	local tabData = {};
+	ItemDataByTab[tabKey] = tabData;
+	tabData.tabKey = tabKey;
+
+	local categoryName = string.upper(tabKey);
+
+	---@type SippyCupItemWidgetData[]
+	local categoryConsumablesData = {};
+
+	local function InsertData(category, type, targetTable, optionData)
+		if optionData.category == category and optionData.type == type then
+			targetTable[#targetTable + 1] = ConvertOptionDataToWidgetData(optionData);
+		end
+	end
+
+	for _, optionData in ipairs(SC.Options.Data) do
+		InsertData(categoryName, SC.Options.Type.CONSUMABLE, categoryConsumablesData, optionData);
+	end
+
+	if false and categoryName == "PRISM" then -- debug / skip
+		-- Either prism may be pruned (e.g. on Forever).
+		local projectionPrism = SC.Options.ByItemID[193031];
+		local reflectingPrism = SC.Options.ByItemID[112384];
+		local prismWidgetData = {};
+
+		if projectionPrism then
+			prismWidgetData[#prismWidgetData + 1] = {
+				type = "slider",
+				label = L.OPTIONS_TAB_PRISM_TIMER:format(projectionPrism.name),
+				tooltip = L.OPTIONS_TAB_PRISM_TIMER_TEXT:format(5, 5),
+				buildAdded = "0.7.0|120001",
+				min = 1,
+				max = 7,
+				step = 1,
+				height = 35,
+				disabled = function()
+					return not SC.Database:GetGlobalSetting("ProjectionPrismPreExpirationLeadTimer");
+				end,
+				get = function()
+					return SC.Database:GetGlobalSetting("ProjectionPrismPreExpirationLeadTimer");
+				end,
+				set = function(val)
+					SC.Database:SetGlobalSetting("ProjectionPrismPreExpirationLeadTimer", val);
+					local reason = SC.Popups.Reason.PRE_EXPIRATION;
+					SC.Auras.CancelAllPreExpirationTimers();
+					SC.Items.CancelAllItemTimers(reason);
+					SC.Popups.HideAllRefreshPopups(reason);
+					SC.Options.RefreshStackSizes(
+						false,
+						true
+					);
+				end,
+			};
+		end
+
+		if reflectingPrism then
+			prismWidgetData[#prismWidgetData + 1] = {
+				type = "slider",
+				label = L.OPTIONS_TAB_PRISM_TIMER:format(reflectingPrism.name),
+				tooltip = L.OPTIONS_TAB_PRISM_TIMER_TEXT:format(3, 3),
+				buildAdded = "0.7.0|120001",
+				min = 1,
+				max = 5,
+				step = 1,
+				height = 35,
+				disabled = function()
+					return not SC.Database:GetGlobalSetting("ReflectingPrismPreExpirationLeadTimer");
+				end,
+				get = function()
+					return SC.Database:GetGlobalSetting("ReflectingPrismPreExpirationLeadTimer");
+				end,
+				set = function(val)
+					SC.Database:SetGlobalSetting("ReflectingPrismPreExpirationLeadTimer", val);
+					local reason = SC.Popups.Reason.PRE_EXPIRATION;
+					SC.Auras.CancelAllPreExpirationTimers();
+					SC.Items.CancelAllItemTimers(reason);
+					SC.Popups.HideAllRefreshPopups(reason);
+					SC.Options.RefreshStackSizes(
+						false,
+						true
+					);
+				end,
+			};
+		end
+
+		if #prismWidgetData > 0 then
+
+		end
+	end
+
+	if #categoryConsumablesData > 0 then
+		tabData.consumable = categoryConsumablesData;
+	end
+
+	local categoryToysData = {};
+
+	for _, optionData in ipairs(SC.Options.Data) do
+		InsertData(categoryName, SC.Options.Type.TOY, categoryToysData, optionData);
+	end
+
+	if #categoryToysData > 0 then
+		tabData.toy = categoryToysData;
+	end
+
+	local total = #categoryConsumablesData + #categoryToysData;
+	tabData.total = total;
+
+	return tabData;
+end
