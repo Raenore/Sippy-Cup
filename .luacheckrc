@@ -545,6 +545,7 @@ stds.wow = {
 		"GetNormalizedRealmName",
 		"GetNumLanguages",
 		"GetNumSubgroupMembers",
+		"GetPhysicalScreenSize",
 		"GetPlayerInfoByGUID",
 		"GetRealmName",
 		"GetSpellBaseCooldown",
