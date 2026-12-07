@@ -397,3 +397,145 @@ function ItemUtil.SetupFilterButton(dropdownButton)
 		end
 	end);
 end
+
+-- ============================================================================
+-- Search Stuff
+-- ============================================================================
+
+local oldKeyword;
+
+---@type SippyCupItemTabData[]?
+local oldSearchResult;
+
+---@type SippyCupEditBox?
+local SearchBox;
+
+function ItemUtil.IsSearchMode()
+	return oldKeyword ~= nil;
+end
+
+function ItemUtil.AssignSearchBox(searchbox)
+	SearchBox = searchbox;
+end
+
+function ItemUtil.ResetSearch(clearSearchBox)
+	oldKeyword = nil;
+	oldSearchResult = nil;
+	if FilterButton then
+		FilterButton:Enable();
+	end
+	SC.NewSettings.SettingsFrame.CategoryList:SetSearchResult(nil);
+	if clearSearchBox and SearchBox then
+		SearchBox:ClearText();
+	end
+end
+
+---Trim all spaces in the front and excessive spaces at the end (one space is okay)
+---@param keyword string?
+local function FormatKeyword(keyword)
+	if keyword then
+		keyword = string.gsub(keyword, "^%s+", "");
+		keyword = string.gsub(keyword, "%s%s+$", " ");
+		keyword = string.lower(keyword);
+		if keyword ~= "" and keyword ~= " " and strlenutf8(keyword) >= 3 then
+			return keyword;
+		end
+	end
+end
+
+---@param keyword string?
+function ItemUtil.IsValidSearchString(keyword)
+	return FormatKeyword(keyword) ~= nil;
+end
+
+---@param keyword string?
+---@return SippyCupItemTabData[]?
+function ItemUtil.SearchItem(keyword)
+	local lower = string.lower;
+
+	keyword = FormatKeyword(keyword);
+
+	if not keyword then
+		ItemUtil.ResetSearch();
+		return;
+	end
+
+	ItemUtil.ResetFilter();
+	-- Disable Filter when searching
+	if FilterButton then
+		FilterButton:Disable();
+		FilterButton:SetDisabledTooltip(L.FILTER_DISABLED_DURING_SEARCH);
+	end
+
+	local find = string.find;
+
+	if keyword == oldKeyword then
+		return oldSearchResult;
+	end
+
+	local searchScope;
+
+	if oldKeyword and oldSearchResult and find(keyword, oldKeyword, 1, true) then
+		searchScope = oldSearchResult;
+	else
+		oldKeyword = nil;
+		oldSearchResult = nil;
+		searchScope = {};
+		for index, tabKey in ipairs(ItemTabKeys) do
+			searchScope[index] = ItemUtil.GetDataForTab(tabKey);
+		end
+	end
+
+	oldKeyword = keyword;
+
+	local result = {};
+	local numCategoies = 1;
+	local totalMatches = 0;
+
+	local function InsertMatches(tabData, tabKey, category)
+		local dataList = tabData[category];
+		if not dataList then return; end
+
+		local n = 0;
+		local matches = {};
+
+		for _, data in ipairs(dataList) do
+			if data.label then
+				if not data.lowercaseName then
+					data.lowercaseName = lower(data.label);
+				end
+				if find(data.lowercaseName, keyword, 1, true) then
+					n = n + 1;
+					totalMatches = totalMatches + 1;
+					matches[n] = data;
+				end
+			end
+		end
+
+		if n > 0 then
+			local data = result[numCategoies];
+			if not data then
+				data = {
+					tabKey = tabKey,
+					total = 0, -- Total matches in a category. The number will be displayed on the CategoryListButton as RightText.
+				};
+				result[numCategoies] = data;
+			end
+			data[category] = matches;
+			data.total = data.total + n;
+			return true;
+		end
+	end
+
+	for index, tabData in ipairs(searchScope) do
+		local anyMatch = InsertMatches(tabData, tabData.tabKey, "consumable");
+		anyMatch = InsertMatches(tabData, tabData.tabKey, "toy") or anyMatch;
+		if anyMatch then
+			numCategoies = numCategoies + 1;
+		end
+	end
+
+	oldSearchResult = result;
+
+	return result;
+end
