@@ -152,3 +152,39 @@ function SippyCup_ThreeSliceFrameMixin:OnLoad()
 	self.Right:SetTexture(SC.UITemplates.TextureFile);
 end
 
+
+---@class SippyCupUIFrame:Frame
+---@field CloseButton Button
+---@field BorderFrame SippyCupNineSliceFrame
+---@field BackgroundFrame SippyCupNineSliceFrame
+---@field DraggableArea Frame
+---@field movable boolean?
+SippyCup_UIFrameMixin = {};
+
+function SippyCup_UIFrameMixin:SetTitle(text)
+	self.BorderFrame.TitleText:SetText(text);
+end
+
+---Make the frame movable when dragging the header area.
+---@param movable boolean
+function SippyCup_UIFrameMixin:SetFrameMovable(movable)
+	movable = movable or false;
+	self:SetMovable(movable);
+	self.DraggableArea:SetShown(movable);
+	if movable then
+		self.DraggableArea:RegisterForDrag("LeftButton");
+		self.DraggableArea:SetScript("OnDragStart", function()
+			self:StartMoving(true);
+		end);
+		self.DraggableArea:SetScript("OnDragStop", function()
+			self:StopMovingOrSizing();
+		end)
+	else
+		self.DraggableArea:RegisterForDrag(nil);
+		self:StopMovingOrSizing();
+	end
+end
+
+function SippyCup_UIFrameMixin:OnLoad_Intrinsic()
+	self:SetFrameMovable(self.movable);
+end

@@ -104,4 +104,44 @@
 			<OnLoad method="OnLoad"/>
 		</Scripts>
 	</Frame>
+
+	<Frame name="SippyCup_UIFrameTemplate" mixin="SippyCup_UIFrameMixin" virtual="true">
+		<Size x="400" y="300"/>
+		<KeyValues>
+			<KeyValue key="movable" value="true" type="boolean"/>
+		</KeyValues>
+		<Frames>
+			<Button parentKey="CloseButton" inherits="UIPanelCloseButtonDefaultAnchors" frameLevel="25"/>
+			<Frame parentKey="BorderFrame" inherits="SippyCup_NineSliceFrameTemplate" frameLevel="20" setAllPoints="true">
+				<KeyValues>
+					<KeyValue key="isBorder" value="true" type="boolean"/>
+				</KeyValues>
+				<Layers>
+					<Layer level="OVERLAY">
+						<FontString parentKey="TitleText" inherits="SippyCup_Font_Medium" maxLines="1">
+							<Color r="1" g="0.82" b="0"/>
+							<Anchors>
+								<Anchor point="LEFT" relativeKey="$parent" relativePoint="TOPLEFT" x="60" y="-18"/>
+								<Anchor point="RIGHT" relativeKey="$parent" relativePoint="TOPRIGHT" x="-60" y="-18"/>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+			</Frame>
+			<Frame parentKey="DraggableArea" enableMouse="true" frameLevel="22" hidden="true">
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent" relativePoint="TOPLEFT" x="0" y="0"/>
+					<Anchor point="BOTTOMRIGHT" relativeKey="$parent" relativePoint="TOPRIGHT" x="-32" y="-20"/>
+				</Anchors>
+			</Frame>
+			<Frame parentKey="BackgroundFrame" inherits="SippyCup_NineSliceFrameTemplate" useParentLevel="true" setAllPoints="true">
+				<KeyValues>
+					<KeyValue key="themeName" value="FrameBackground" type="string"/>
+				</KeyValues>
+			</Frame>
+		</Frames>
+		<Scripts>
+			<OnLoad method="OnLoad_Intrinsic" intrinsicOrder="precall"/>
+		</Scripts>
+	</Frame>
 </Ui>
