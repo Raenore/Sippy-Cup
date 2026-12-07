@@ -149,6 +149,138 @@ function SippyCup_DropdownButtonMixin:HideTooltip()
 	-- Override by option data
 end
 
+function SippyCup_DropdownButtonMixin:SetData(data)
+	self.data = data;
+	if not data then return; end
+
+	local function IsSelected(index)
+		if type(data.get) == "function" then
+			return index == data.get();
+		end
+		return false;
+	end
+
+	local function SetSelected(index)
+		if type(data.set) == "function" then
+			data.set(index);
+		end
+	end
+
+	local L = SC.Localization;
+
+	self:SetupMenu(function(_, root)
+		local values = type(data.values) == "function" and data.values() or data.values or {};
+		local sorting = data.sorting or {};
+
+		root:CreateTitle(data.label);
+		root:CreateDivider();
+
+		-- Make the dropdown list have a scrollbar on mainline.
+		if root.SetScrollMode then
+			local optionHeight = 20; -- 20 is the default height.
+			local maxLines = 20;
+			local maxScrollExtent = optionHeight * maxLines;
+			root:SetScrollMode(maxScrollExtent);
+		end
+
+		local entries = {};
+
+		---Unpacks a values entry into (label, desc, getter, setter, disabled), supporting string and {label, desc, getter, setter, disabled = fn} formats.
+		local function UnpackValue(v)
+			if type(v) == "table" then
+				return v[1], v[2], v[3], v[4], v.disabled;
+			end
+			return v, nil, nil, nil, nil;
+		end
+
+		if #sorting > 0 then
+			for _, key in ipairs(sorting) do
+				if values[key] then
+					local label, desc, getter, setter, disabled = UnpackValue(values[key]);
+					table.insert(entries, {label, key, desc, getter, setter, disabled});
+				end
+			end
+		else
+			local temp = {};
+			for key, v in pairs(values) do
+				local label, desc, getter, setter, disabled = UnpackValue(v);
+				table.insert(temp, {key = key, label = label, desc = desc, getter = getter, setter = setter, disabled = disabled});
+			end
+			table.sort(temp, function(a, b) return a.label < b.label end);
+			for _, item in ipairs(temp) do
+				table.insert(entries, {item.label, item.key, item.desc, item.getter, item.setter, item.disabled});
+			end
+		end
+
+		for _, entry in ipairs(entries) do
+			local label, value, desc, getter, setter, disabled = entry[1], entry[2], entry[3], entry[4], entry[5], entry[6];
+			local dropdownButton;
+			if data.style == "button" then
+				dropdownButton = root:CreateButton(label, SetSelected, value);
+			elseif data.style == "checkbox" then
+				dropdownButton = root:CreateCheckbox(label, getter, function() setter(not getter()); end);
+				dropdownButton:SetResponse(data.dropdownButtonResponse ~= nil and data.dropdownButtonResponse or MenuResponse.Refresh);
+			else
+				dropdownButton = root:CreateRadio(label, IsSelected, SetSelected, value);
+			end
+
+			if disabled then
+				dropdownButton:AddInitializer(function(_, description)
+					description:SetEnabled(not disabled());
+				end);
+			end
+
+			if desc then
+				local function OnTooltipShow(tooltip)
+					local tooltipTitle = MenuUtil.GetElementText(dropdownButton);
+
+					GameTooltip_SetTitle(tooltip, tooltipTitle);
+					GameTooltip_AddNormalLine(tooltip, desc, true);
+				end
+
+				dropdownButton:SetTooltip(OnTooltipShow);
+			end
+
+			if data.gearButton and label ~= "Default" then
+				dropdownButton:AddInitializer(function(button, description, menu) -- luacheck: no unused (description)
+					local gearButton = MenuTemplates.AttachAutoHideGearButton(button);
+					gearButton:SetPoint("RIGHT");
+					gearButton:SetScript("OnClick", function()
+						menu:Close();
+						StaticPopupDialogs["SIPPYCUP_RENAME_PROFILE"].text = L.POPUP_RENAME_PROFILE:format(label);
+						StaticPopup_Show("SIPPYCUP_RENAME_PROFILE", nil, nil, { oldName = label });
+					end);
+
+					MenuUtil.HookTooltipScripts(gearButton, function(tooltip)
+						GameTooltip_SetTitle(tooltip, L.OPTIONS_PROFILES_RENAMEPROFILE_NAME);
+						GameTooltip_AddNormalLine(tooltip, L.OPTIONS_PROFILES_RENAMEPROFILE_DESC);
+					end);
+
+					-- Perhaps one day, this is the Block/Cancel button
+					-- local cancelButton = MenuTemplates.AttachAutoHideCancelButton(button);
+					-- cancelButton:SetPoint("RIGHT", gearButton, "LEFT", -3, 0);
+				end);
+			end
+		end
+
+		if data.overrideText then
+			self:OverrideText(data.overrideText);
+		end
+	end);
+
+	self:Refresh();
+
+	self.useOptionTooltip = data.tooltip ~= nil;
+	SC.UITemplates.AttachTooltip(self, data.label, data.tooltip);
+end
+
+function SippyCup_DropdownButtonMixin:Refresh()
+	if self.data then
+		if self.data.disabled then
+			self:SetEnabled(not self.data.disabled());
+		end
+	end
+end
 
 SC.UITemplates.SetWidgetInfo("dropdown", "SippyCupButton", "SippyCup_DropdownButtonTemplate");
 SC.UITemplates.SetWidgetInfo("filter", "SippyCupButton", "SippyCup_FilterButtonTemplate");
