@@ -388,4 +388,18 @@
 			<OnMouseUp method="OnMouseUp_Intrinsic"/>
 		</Scripts>
 	</Button>
+
+	<ScrollFrame name="SippyCup_SettingsScrollFrameTemplate" virtual="true">
+		<KeyValues>
+			<KeyValue key="scrollBarHideIfUnscrollable" value="true" type="boolean"/>
+			<KeyValue key="scrollBarHideTrackIfThumbExceedsTrack" value="true" type="boolean"/>
+			<KeyValue key="scrollBarX" value="-24" type="number"/>
+			<KeyValue key="scrollBarTopY" value="-16" type="number"/>
+			<KeyValue key="scrollBarBottomY" value="16" type="number"/>
+			<KeyValue key="canInterpolateScroll" value="true" type="boolean"/>
+		</KeyValues>
+		<Scripts>
+			<OnLoad function="ScrollFrame_OnLoad"/>
+		</Scripts>
+	</ScrollFrame>
 </Ui>
