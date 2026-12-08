@@ -72,6 +72,8 @@ L = {
 	OPTIONS_GENERAL_REMINDER_DISABLE_COMBAT_INSTANCE_DESC = "Combat instances (Dungeons, Raids, etc.) can hide aura information necessary for tracking consumables and toys, making these zones officially unsupported.|n|n|cnWARNING_FONT_COLOR:Note: Issues with popup reminders occurring in these zones while this setting is turned off will not be fixed.|r",
 
 	OPTIONS_GENERAL_LAYOUT_NOTIFICATIONS_HEADER = "Layout & Notifications",
+	OPTIONS_GENERAL_LAYOUT_HEADER = "Popup Layout",
+	OPTIONS_GENERAL_NOTIFICATIONS_HEADER = "Notifications",
 	OPTIONS_GENERAL_POPUPS_POSITION_NAME = "Position",
 	OPTIONS_GENERAL_POPUPS_POSITION_DESC = "Select where reminder popups appear on your screen.",
 	OPTIONS_GENERAL_POPUPS_POSITION_TOP = "Top (Default)",
@@ -80,6 +82,7 @@ L = {
 	OPTIONS_GENERAL_POPUPS_SHOW_AURA_ICON = "Show Aura Icon",
 	OPTIONS_GENERAL_POPUPS_SHOW_AURA_ICON_DESC = "Toggles showing the aura's icon on the right side of the popup, separate from the consumable/toy's own icon on the left.|n|nA consumable/toy's link doesn't always represent the aura it actually grants, so this can help confirm the effect that's really being tracked.|n|n|cnWARNING_FONT_COLOR:Disabled by default.|r",
 	OPTIONS_GENERAL_POPUPS_ALERT_SOUND_DESC = "Choose the sound to play when a reminder popup appears.",
+	OPTIONS_GENERAL_POPUPS_SOUND_ENABLE = "Play Sound",
 	OPTIONS_GENERAL_POPUPS_SOUND_ENABLE_DESC = "Toggles playing a sound when a reminder popup appears.",
 	OPTIONS_GENERAL_POPUPS_FLASHTASKBAR_ENABLE = "Flash Taskbar",
 	OPTIONS_GENERAL_POPUPS_FLASHTASKBAR_ENABLE_DESC = "Toggles flashing the taskbar when a reminder popup appears.",
