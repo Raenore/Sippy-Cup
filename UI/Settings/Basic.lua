@@ -62,6 +62,8 @@ end
 ---@field onReselected function Triggered when a selected tab is being selected again. Can be used for scrolling to top.
 ---@field onDeselected function Triggered when the tab is deselected (example: you click another category).
 ---@field onRefresh function Triggerd by SettingsFrame:RefreshCurrentTab()
+---@field button SippyCupSettingsCategoryListButton? This tab button will be created after `CategoryListMixin:Init()`
+---@field categoryIndex number? This is the ui order, assigned after `CategoryListMixin:Init()`
 local SippyCupTabInfo = {};
 
 function SippyCupTabInfo.onInit(frameContainer)
