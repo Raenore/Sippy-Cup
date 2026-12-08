@@ -24,10 +24,19 @@ function SettingsFrameMixin:RefreshCurrentTab()
 	self.CategoryList:RefreshCurrentTab();
 end
 
+function SettingsFrameMixin:OnShow()
+	PlaySound(SOUNDKIT.IG_CHARACTER_INFO_OPEN);
+	self:RefreshCurrentTab();
+end
+
+function SettingsFrameMixin:OnHide()
+	PlaySound(SOUNDKIT.IG_CHARACTER_INFO_CLOSE);
+end
+
+local frameName = "SippyCup_NewSettingsFrame";
+
 local function CreateSettingsFrame()
 	NewSettings.UpdateFontSize();
-
-	local frameName = "SippyCup_NewSettingsFrame";
 
 	-- If true, scale the frame up to pixel-perfect and make it orphaned so it remains visible after Alt+Z
 	local screenshotMode = false;
@@ -42,11 +51,14 @@ local function CreateSettingsFrame()
 	SettingsFrame:EnableMouseMotion(true);
 	SettingsFrame:SetClampedToScreen(true);
 	SettingsFrame:SetTitle(SC.Globals.addon_title .. " " .. MAIN_MENU);
+	SettingsFrame:SetScript("OnShow", SettingsFrameMixin.OnShow);
+	SettingsFrame:SetScript("OnHide", SettingsFrameMixin.OnHide);
+	SettingsFrame:Show();
 
 	if screenshotMode then
 		NewSettings.ScaleFrameToPixelPerfect(SettingsFrame);
 	else
-		--table.insert(UISpecialFrames, frameName); -- Debug. No for now.
+		table.insert(UISpecialFrames, frameName);
 	end
 
 	-- Create Categories
@@ -79,3 +91,12 @@ local function CreateSettingsFrame()
 end
 
 C_Timer.After(2, CreateSettingsFrame);
+
+function NewSettings.ToggleSettings()
+	local frame = _G[frameName];
+	if frame then
+		frame:SetShown(not frame:IsShown())
+	else
+		CreateSettingsFrame();
+	end
+end

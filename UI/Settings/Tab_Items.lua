@@ -339,7 +339,8 @@ function ItemsTabInfo.onRefresh()
 		if ItemUtil.IsSearchMode() then
 			-- Do nothing for now
 		else
-			ItemsTabInfo.onSelected(currentTabKey);
+			--ItemsTabInfo.onSelected(currentTabKey);
+			ItemsTab.ScrollBox:ReinitializeFrames();
 		end
 	end
 end

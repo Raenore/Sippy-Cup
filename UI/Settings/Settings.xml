@@ -219,7 +219,7 @@
 		</Scripts>
 	</Frame>
 
-	<Frame name="SippyCup_NewSettingsTemplate" inherits="SippyCup_UIFrameTemplate" toplevel="true" virtual="true">
+	<Frame name="SippyCup_NewSettingsTemplate" inherits="SippyCup_UIFrameTemplate" toplevel="true" hidden="true" virtual="true">
 		<Frames>
 			<Frame parentKey="CategoryList" mixin="SippyCup_SettingsCategoryListMixin" frameLevel="15">
 				<Size x="120"/>
