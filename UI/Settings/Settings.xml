@@ -7,4 +7,47 @@
 
 	<Script file="Basic.lua"/>
 	<Script file="ItemUtil.lua"/>
+	<Script file="CategoryList.lua"/>
+
+	<SippyCupButton name="SippyCup_SettingsCategoryListButtonTemplate" mixin="SippyCup_SettingsCategoryListButtonMixin" motionScriptsWhileDisabled="true" virtual="true">
+		<Size x="192" y="24"/>
+		<Layers>
+			<Layer level="OVERLAY">
+				<FontString parentKey="Text" inherits="SippyCup_Font_Medium" justifyH="LEFT">
+					<Anchors>
+						<Anchor point="LEFT" x="24"/>
+					</Anchors>
+					<Color r="1" g="0.82" b="0"/>
+				</FontString>
+				<FontString parentKey="RightText" inherits="SippyCup_Font_Medium" justifyH="RIGHT" text="99" hidden="true">
+					<Anchors>
+						<Anchor point="RIGHT" x="-24"/>
+					</Anchors>
+					<Color r="0.8" g="0.8" b="0.8"/>
+				</FontString>
+			</Layer>
+			<Layer level="ARTWORK">
+				<Texture parentKey="Highlight" hidden="true">
+					<Size x="192" y="48"/>
+					<Anchors>
+						<Anchor point="CENTER"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+	</SippyCupButton>
+
+	<Frame name="SippyCup_SettingsDividerTemplate" virtual="true">
+		<Size x="192" y="14"/>
+		<Layers>
+			<Layer level="OVERLAY">
+				<FontString parentKey="Text" inherits="SippyCup_Font_Large" justifyH="LEFT" justifyV="TOP" spacing="2">
+					<Color r="1" g="1" b="1"/>
+					<Anchors>
+						<Anchor point="TOPLEFT"/>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+	</Frame>
 </Ui>
