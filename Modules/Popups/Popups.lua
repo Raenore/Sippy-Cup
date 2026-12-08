@@ -362,6 +362,9 @@ local function CreatePopup(templateType)
 					if SC.SettingsFrame then
 						SC.SettingsFrame:RefreshWidgets();
 					end
+					if SC.NewSettings then
+						SC.NewSettings.RefreshWidgetByKey("ResetIgnoredPopups");
+					end
 				end
 				popup:Hide();
 			end);
