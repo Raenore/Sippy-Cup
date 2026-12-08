@@ -286,6 +286,15 @@ function Utils.AppendTooltip(tooltip, tooltipFunc)
 end
 
 -- ============================================================
+-- MATH, YEAH!
+-- ============================================================
+
+---Round a slider value to its step
+function Utils.RoundToStep(val, stepVal)
+	return math.floor(val / stepVal + 0.5) * stepVal;
+end
+
+-- ============================================================
 -- General utilities
 -- ============================================================
 
