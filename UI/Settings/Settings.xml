@@ -9,6 +9,7 @@
 	<Script file="ItemUtil.lua"/>
 	<Script file="CategoryList.lua"/>
 	<Script file="IconTray.lua"/>
+	<Script file="ItemFrame.lua"/>
 
 	<Script file="Tab_General.lua"/>
 	<Script file="Tab_Profiles.lua"/>
@@ -76,5 +77,141 @@
 				</FontString>
 			</Layer>
 		</Layers>
+	</Frame>
+
+	<Frame name="SippyCup_SettingsItemIconTemplate" mixin="SippyCup_SettingsItemIconMixin" virtual="true">
+		<Size x="44" y="44"/>
+		<Layers>
+			<Layer level="OVERLAY">
+				<Texture parentKey="Border">
+					<Size x="72" y="72"/>
+					<Anchors>
+						<Anchor point="CENTER"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+			<Layer level="OVERLAY" textureSubLevel="2">
+				<Texture parentKey="BorderHighlight" alphaMode="ADD" alpha="0">
+					<Anchors>
+						<Anchor point="TOPLEFT" relativeKey="$parent.Border" relativePoint="TOPLEFT"/>
+						<Anchor point="BOTTOMRIGHT" relativeKey="$parent.Border" relativePoint="BOTTOMRIGHT"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+			<Layer level="ARTWORK">
+				<Texture parentKey="Icon">
+					<Size x="48" y="48"/>
+					<Anchors>
+						<Anchor point="CENTER"/>
+					</Anchors>
+				</Texture>
+				<MaskTexture parentKey="IconMask" hWrapMode="CLAMPTOBLACKADDITIVE" vWrapMode="CLAMPTOBLACKADDITIVE">
+					<Size x="48" y="48"/>
+					<Anchors>
+						<Anchor point="CENTER"/>
+					</Anchors>
+					<MaskedTextures>
+						<MaskedTexture childKey="Icon"/>
+					</MaskedTextures>
+				</MaskTexture>
+			</Layer>
+			<Layer level="Background">
+				<Texture parentKey="Background">
+					<Anchors>
+						<Anchor point="TOPLEFT" relativeKey="$parent.Border" relativePoint="TOPLEFT"/>
+						<Anchor point="BOTTOMRIGHT" relativeKey="$parent.Border" relativePoint="BOTTOMRIGHT"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+		</Scripts>
+	</Frame>
+
+	<Frame name="SippyCup_SettingsItemFrameTemplate" mixin="SippyCup_SettingsItemFrameMixin" virtual="true">
+		<Size x="288" y="112"/>
+		<Frames>
+			<Frame parentKey="IconTray" inherits="SippyCup_SettingsIconTrayTemplate"/>
+			<Button parentKey="ClickableArea">
+				<Size x="180" y="42"/>
+				<Anchors>
+					<Anchor point="BOTTOM"/>
+				</Anchors>
+			</Button>
+			<Button parentKey="IconFrame" inherits="SippyCup_SettingsItemIconTemplate" propagateMouseInput="MOTION"/>
+			<Frame parentKey="Occlusion" setAllPoints="true" alpha="0.5" hidden="true" frameLevel="10">
+				<Layers>
+					<Layer level="OVERLAY">
+						<Texture parentKey="GreyTexture"/>
+					</Layer>
+				</Layers>
+			</Frame>
+		</Frames>
+		<Layers>
+			<Layer level="OVERLAY">
+				<FontString parentKey="Name" inherits="SippyCup_Font_Medium" justifyH="CENTER" justifyV="TOP" text="Wintergall Fireyater" maxLines="1">
+					<Anchors>
+						<Anchor point="TOPLEFT"/>
+						<Anchor point="TOPRIGHT"/>
+					</Anchors>
+				</FontString>
+				<Texture parentKey="Track">
+					<Anchors>
+						<Anchor point="CENTER" relativeKey="$parent" relativePoint="BOTTOM" y="28"/>
+					</Anchors>
+				</Texture>
+				<FontString parentKey="StackText" inherits="SippyCup_Font_ItemStackNumber" justifyH="LEFT" justifyV="MIDDLE" hidden="true">
+					<Color r="0.5" g="0.5" b="0.5"/>
+					<Anchors>
+						<Anchor point="LEFT" relativeKey="$parent.Track" relativePoint="CENTER" x="66"/>
+					</Anchors>
+				</FontString>
+			</Layer>
+			<Layer level="OVERLAY" textureSubLevel="1">
+				<Texture parentKey="Fill">
+					<Size y="16"/>
+					<Anchors>
+						<Anchor point="LEFT" relativeKey="$parent.Track" relativePoint="LEFT"/>
+						<Anchor point="RIGHT" relativeKey="$parent.Track" relativePoint="RIGHT"/>
+					</Anchors>
+				</Texture>
+				<MaskTexture parentKey="FillMask">
+					<Size x="120" y="24"/>
+					<Anchors>
+						<Anchor point="LEFT" relativeKey="$parent.IconFrame" relativePoint="CENTER" x="-20"/>
+					</Anchors>
+					<MaskedTextures>
+						<MaskedTexture childKey="Fill"/>
+					</MaskedTextures>
+				</MaskTexture>
+				<Texture parentKey="TrackHighlight" alphaMode="ADD" hidden="true">
+					<Size x="144" y="24"/>
+					<Anchors>
+						<Anchor point="CENTER" relativeKey="$parent.Track" relativePoint="CENTER"/>
+					</Anchors>
+				</Texture>
+				<MaskTexture parentKey="TrackHighlightMask">
+					<Size x="20" y="20"/>
+					<Anchors>
+						<Anchor point="CENTER" relativeKey="$parent.TrackHighlight" relativePoint="CENTER"/>
+					</Anchors>
+					<MaskedTextures>
+						<MaskedTexture childKey="TrackHighlight"/>
+					</MaskedTextures>
+				</MaskTexture>
+			</Layer>
+			<Layer level="BACKGROUND">
+				<Texture parentKey="BackGlow" alphaMode="ADD" hidden="true" alpha="0.12">
+					<Size x="160" y="160"/>
+					<Anchors>
+						<Anchor point="CENTER" relativeKey="$parent.IconFrame" relativePoint="CENTER"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+		</Scripts>
 	</Frame>
 </Ui>
