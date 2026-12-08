@@ -8,6 +8,7 @@
 	<Script file="Basic.lua"/>
 	<Script file="ItemUtil.lua"/>
 	<Script file="CategoryList.lua"/>
+	<Script file="IconTray.lua"/>
 
 	<Script file="Tab_General.lua"/>
 	<Script file="Tab_Profiles.lua"/>
@@ -55,6 +56,14 @@
 			</Layer>
 		</Layers>
 	</Button>
+
+	<Frame name="SippyCup_SettingsIconTrayTemplate" mixin="SippyCup_SettingsIconTrayMixin" virtual="true">
+		<Size x="24" y="24"/>
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+		</Scripts>
+	</Frame>
+
 	<Frame name="SippyCup_SettingsDividerTemplate" virtual="true">
 		<Size x="192" y="14"/>
 		<Layers>
