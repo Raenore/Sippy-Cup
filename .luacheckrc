@@ -437,6 +437,7 @@ stds.wow = {
 
 		ScrollBoxConstants = {
 			fields = {
+				"AlignBegin",
 				"DiscardScrollPosition",
 				"NoScrollInterpolation",
 				"RetainScrollPosition",
@@ -495,9 +496,11 @@ stds.wow = {
 		"CreateFromMixins",
 		"CreateIndexRangeDataProvider",
 		"CreateMinimalSliderFormatter",
+		"CreateObjectPool",
 		"CreateScrollBoxLinearView",
 		"CreateScrollBoxListGridView",
 		"CreateScrollBoxListLinearView",
+		"CreateScrollBoxListSequenceView",
 		"CreateTextureMarkup",
 		"CreateVector2D",
 		"DisableAddOn",
@@ -831,6 +834,7 @@ stds.wow = {
 		"MANA",
 		"MAX_CHANNEL_BUTTONS",
 		"MAX_WOW_CHAT_CHANNELS",
+		"MINUTES_ABBR",
 		"MODELFRAME_MAX_PLAYER_ZOOM",
 		"NO",
 		"NONE",

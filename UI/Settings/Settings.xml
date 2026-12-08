@@ -16,6 +16,8 @@
 	<Script file="Tab_Profiles.lua"/>
 	<Script file="Tab_About.lua"/>
 
+	<Script file="SettingsFrame.lua"/>
+
 	<SippyCupButton name="SippyCup_SettingsCategoryListButtonTemplate" mixin="SippyCup_SettingsCategoryListButtonMixin" motionScriptsWhileDisabled="true" virtual="true">
 		<Size x="192" y="24"/>
 		<Layers>
@@ -214,5 +216,47 @@
 		<Scripts>
 			<OnLoad method="OnLoad"/>
 		</Scripts>
+	</Frame>
+
+	<Frame name="SippyCup_NewSettingsTemplate" inherits="SippyCup_UIFrameTemplate" toplevel="true" virtual="true">
+		<Frames>
+			<Frame parentKey="CategoryList" mixin="SippyCup_SettingsCategoryListMixin" frameLevel="15">
+				<Size x="120"/>
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent" relativePoint="TOPLEFT" y="-20"/>
+					<Anchor point="BOTTOMLEFT" relativeKey="$parent" relativePoint="BOTTOMLEFT"/>
+				</Anchors>
+				<Frames>
+					<Frame parentKey="BackgroundFrame" inherits="SippyCup_NineSliceFrameTemplate" useParentLevel="true" setAllPoints="true">
+						<KeyValues>
+							<KeyValue key="themeName" value="LeftTabBackground" type="string"/>
+						</KeyValues>
+					</Frame>
+				</Frames>
+				<Scripts>
+					<OnLoad method="OnLoad"/>
+				</Scripts>
+			</Frame>
+			<Frame parentKey="ContentFrame" useParentLevel="true">
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.CategoryList" relativePoint="TOPRIGHT"/>
+					<Anchor point="BOTTOMRIGHT"/>
+				</Anchors>
+			</Frame>
+			<Frame parentKey="TopBar" frameLevel="10">
+				<Size y="48"/>
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.ContentFrame" relativePoint="TOPLEFT"/>
+					<Anchor point="TOPRIGHT" relativeKey="$parent.ContentFrame" relativePoint="TOPRIGHT"/>
+				</Anchors>
+				<Frames>
+					<Frame parentKey="BackgroundFrame" inherits="SippyCup_NineSliceFrameTemplate" useParentLevel="true" setAllPoints="true">
+						<KeyValues>
+							<KeyValue key="themeName" value="TopBarBackground" type="string"/>
+						</KeyValues>
+					</Frame>
+				</Frames>
+			</Frame>
+		</Frames>
 	</Frame>
 </Ui>
