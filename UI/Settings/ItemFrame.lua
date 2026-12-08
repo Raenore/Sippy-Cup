@@ -3,6 +3,8 @@
 
 
 local NewSettings = SC.NewSettings;
+local DragController = NewSettings.DragController;
+local RoundToStep = SC.Utils.RoundToStep;
 
 
 ---This is the icon and border
@@ -263,10 +265,6 @@ function SippyCup_SettingsItemFrameMixin:OnLoad()
 		self:OnMouseMotionChanged();
 	end);
 
-	self.ClickableArea:SetScript("OnClick", function(_, button)
-		self:OnClick(button);
-	end);
-
 	self.ClickableArea:SetScript("OnEnter", function()
 		self:OnEnter();
 	end);
@@ -286,14 +284,21 @@ function SippyCup_SettingsItemFrameMixin:SetModeCheckbox()
 	self.isSlider = nil;
 	self.Fill:Hide();
 	self.StackText:Hide();
-	self.ClickableArea:SetWidth(120);
 	self.Track:SetSize(96, 36);
 	self.Track:SetTexCoord(384/1024, 512/1024, 0, 48/1024);
+	self:SetChecked(false);
+
+	self.ClickableArea:SetWidth(120);
+	self.ClickableArea:SetScript("OnClick", function(_, button)
+		self:OnClick(button);
+	end);
+	self.ClickableArea:SetScript("OnMouseDown", nil);
+
 	self.IconFrame:SetShapeSquare();
 	self.IconFrame:SetScript("OnClick", function(_, button)
 		self:OnClick(button);
 	end);
-	self:SetChecked(false);
+	self.IconFrame:SetScript("OnMouseDown", nil);
 end
 
 function SippyCup_SettingsItemFrameMixin:SetChecked(checked)
@@ -316,25 +321,103 @@ function SippyCup_SettingsItemFrameMixin:SetModeSlider()
 	self.Fill:Show();
 	self.StackText:Show();
 	self.Track:SetSize(144, 36);
-	self.ClickableArea:SetWidth(180);
 	self.Track:SetTexCoord(384/1024, 576/1024, 48/1024, 96/1024);
-	self.IconFrame:SetShapeCircle();
-	self.IconFrame:SetScript("OnClick", function(_, button)
-		self:OnClick(button);
+	self:SetSliderValue(0);
+
+	self.ClickableArea:SetWidth(180);
+	self.ClickableArea:SetScript("OnClick", nil);
+	self.ClickableArea:SetScript("OnMouseDown", function(_, button)
+		if self.clickable and button == "LeftButton" then
+			self:OnClick();
+			DragController:SetOwningWidget(self, self.IconFrame);
+			DragController:PreDrag();
+		end
 	end);
-	self:SetSliderValue(5, 10);
+
+	self.IconFrame:SetShapeCircle();
+	self.IconFrame:SetScript("OnClick", nil);
+	self.IconFrame:SetScript("OnMouseDown", function(_, button)
+		if self.clickable and button == "LeftButton" then
+			DragController:SetOwningWidget(self, self.IconFrame);
+			DragController:PreDrag();
+		end
+	end);
 end
 
-function SippyCup_SettingsItemFrameMixin:SetSliderValue(currentValue, maxValue)
-	local percentage = currentValue / maxValue;
+---@param value number
+---@param ignoreStepForPosition boolean? If true, the Icon's position ignore slider step (moving smoothly).
+---@param fromMouseDragging boolean? True if the value changed because user is dragging it.
+function SippyCup_SettingsItemFrameMixin:SetSliderValue(value, ignoreStepForPosition, fromMouseDragging)
+	local effectiveValue = RoundToStep(value, 1);
+
+	local percentage;
+
+	if self.maxVal and self.maxVal > 0 then
+		if ignoreStepForPosition then
+			percentage = value / self.maxVal;
+		else
+			percentage = effectiveValue / self.maxVal;
+		end
+		if percentage < 0 then
+			percentage = 0;
+			value = 0;
+			effectiveValue = 0;
+		elseif percentage > 1 then
+			percentage = 1;
+			value = self.maxVal;
+			effectiveValue = self.maxVal;
+		end
+	else
+		percentage = 0;
+	end
+
+	if self.effectiveValue ~= effectiveValue then
+		self.effectiveValue = effectiveValue;
+		if fromMouseDragging then
+			if effectiveValue <= 0 then
+				PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_OFF);
+			else
+				PlaySound(SOUNDKIT.SCROLLBAR_STEP);
+			end
+		end
+	end
+
 	self.valuePercentage = percentage;
 	self.IconFrame:SetPoint("CENTER", self.Track, "CENTER", -39 + 78 * percentage, 0);
-	self.BackGlow:SetShown(currentValue > 0);
-	self.StackText:SetText(currentValue);
-	if currentValue > 0 then
+	self.BackGlow:SetShown(effectiveValue > 0);
+	self.StackText:SetText(effectiveValue);
+
+	if effectiveValue > 0 then
 		self.StackText:SetTextColor(0.88, 0.88, 0.88);
 	else
 		self.StackText:SetTextColor(0.5, 0.5, 0.5);
+	end
+end
+
+function SippyCup_SettingsItemFrameMixin:GetSliderRealValue()
+	local val = self.get and self.get() or 0;
+	if type(val) ~= "number" then
+		val = 0;
+	end
+	return val;
+end
+
+function SippyCup_SettingsItemFrameMixin:GetSliderEffectiveValuePerUnit()
+	if self.maxVal and self.maxVal > 0 then
+		return self.maxVal / 78;
+	else
+		return 0;
+	end
+end
+
+function SippyCup_SettingsItemFrameMixin:CommitSliderValue()
+	if self.isSlider and self.set and self.effectiveValue then
+		self.set(self.effectiveValue);
+		if self.effectiveValue > 0 then
+			self:SetVisualEnabled();
+		else
+			self:SetVisualDisabled();
+		end
 	end
 end
 
@@ -412,7 +495,7 @@ function SippyCup_SettingsItemFrameMixin:RefreshState()
 				end
 			elseif self.isSlider then
 				local val = self.get() or 0;
-				self:SetSliderValue(val, self.maxVal);
+				self:SetSliderValue(val);
 				if val > 0 then
 					self:SetVisualEnabled();
 				else
@@ -496,7 +579,7 @@ function SippyCup_SettingsItemFrameMixin:OnMouseMotionChanged()
 			end
 			TrackHighlight_Hide(true);
 		elseif self.isSlider then
-			if self.IconFrame:IsMouseMotionFocus() then
+			if self.IconFrame:IsMouseMotionFocus() or DragController:IsDraggingObject(self.IconFrame) then
 				self.IconFrame:ShowBorderHighlight();
 				TrackHighlight_Hide();
 			elseif self.ClickableArea:IsMouseMotionFocus() then
@@ -541,7 +624,7 @@ function SippyCup_SettingsItemFrameMixin:OnClick(button)
 		if self.get and self.set then
 			local percentage = self:CalculateClickPercentage();
 			if percentage then
-				local val = SC.Utils.RoundToStep(percentage * self.maxVal, 1);
+				local val = RoundToStep(percentage * self.maxVal, 1);
 				self.set(val);
 				self:RefreshState();
 				self:OnMouseMotionChanged();
