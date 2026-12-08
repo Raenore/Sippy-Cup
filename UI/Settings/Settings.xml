@@ -9,6 +9,7 @@
 	<Script file="ItemUtil.lua"/>
 	<Script file="CategoryList.lua"/>
 	<Script file="IconTray.lua"/>
+	<Script file="DragController.lua"/>
 	<Script file="ItemFrame.lua"/>
 
 	<Script file="Tab_General.lua"/>
