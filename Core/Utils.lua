@@ -227,6 +227,65 @@ function Utils.Normalize(str)
 end
 
 -- ============================================================
+-- UI UTILITIES
+-- ============================================================
+
+---Emulate tooltipInfo
+local PseudoTooltipInfoMixin = {};
+
+function PseudoTooltipInfoMixin:AddBlankLine()
+	table.insert(self.tooltipData.lines, {
+		leftText = " ",
+		wrapText = true,
+	});
+end
+
+function PseudoTooltipInfoMixin:AddLine(text, r, g, b, wrapText)
+	local color = CreateColor(r, g, b);
+	if wrapText == nil then
+		wrapText = true;
+	end
+
+	table.insert(self.tooltipData.lines, {
+		leftText = text,
+		leftColor = color,
+		wrapText = wrapText,
+	});
+end
+
+function PseudoTooltipInfoMixin:AddDoubleLine(leftText, rightText, leftR, leftG, leftB, rightR, rightG, rightB)
+	local leftColor = CreateColor(leftR, leftG, leftB);
+	local rightColor = CreateColor(rightR, rightG, rightB);
+	table.insert(self.tooltipData.lines, {
+		leftText = leftText,
+		leftColor = leftColor,
+		rightText = rightText,
+		rightColor = rightColor,
+	});
+end
+
+local function CreateAppendTooltipInfo()
+	local info = {};
+	info.append = true;
+	info.tooltipData = {};
+	info.tooltipData.lines = {};
+	Mixin(info, PseudoTooltipInfoMixin);
+	return info;
+end
+
+---Used to add lines to an item's tooltip, and the new lines will survive a tooltip rebuild caused by TOOLTIP_DATA_UPDATE.
+---@param tooltip GameTooltip
+---@param tooltipFunc function Call tooltipFunc(tooltip) Supports methods in PseudoTooltipInfoMixin
+function Utils.AppendTooltip(tooltip, tooltipFunc)
+	if not tooltip:IsShown() then return; end
+	local info = CreateAppendTooltipInfo();
+	if tooltipFunc(info) then
+		tooltip:ProcessInfo(info);
+		tooltip:Show();
+	end
+end
+
+-- ============================================================
 -- General utilities
 -- ============================================================
 
