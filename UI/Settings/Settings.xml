@@ -12,6 +12,7 @@
 	<Script file="ItemFrame.lua"/>
 
 	<Script file="Tab_General.lua"/>
+	<Script file="Tab_Items.lua"/>
 	<Script file="Tab_Profiles.lua"/>
 	<Script file="Tab_About.lua"/>
 

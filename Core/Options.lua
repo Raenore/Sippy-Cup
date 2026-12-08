@@ -24,6 +24,7 @@ Options.Type = {
 ---@field loc string The option's localization key (auto-gen).
 ---@field category string The option's category (e.g., potion, food).
 ---@field profile table The option's associated DB profile (auto-gen).
+---@field name string? The option's name.
 ---@field icon string The option's icon texture name.
 ---@field stacks boolean Whether the option is capable of having stacks, defaults to `false`.
 ---@field maxStacks number The option's max stack amount it can achieve, defaults to `1`.
@@ -54,6 +55,7 @@ local function NewOption(params)
 		loc = params.loc,
 		category = params.category,
 		profile = params.profile,
+		name = params.name,
 		icon = params.icon,
 		stacks = params.stacks or false,
 		maxStacks = params.maxStacks or 1,

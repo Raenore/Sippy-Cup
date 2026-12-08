@@ -166,6 +166,15 @@ L = {
 	-- About Tab
 	ABOUT_TITLE = "About",
 	ADDONINFO_VERSION = "|cnNORMAL_FONT_COLOR:Version:|r %s",
+
+	-- Search / Filter
+	NO_MATCH_ALERT = "No matches found",
+	OWNED_ITEMS_ONLY = "Owned Only",
+	FILTER_DISABLED_DURING_SEARCH = "The filter is disabled while searching.";
+
+	-- Instruction
+	INSTRUCTION_CLICK_TO_TOGGLE_REMINDER = "Click to toggle the reminder.";
+	INSTRUCTION_CLICK_TO_CHANGE_STACK = "Click to change the desired stack.";
 };
 
 ---@class SC.L : SC.Locale.enUS, SC.Localization
