@@ -9,6 +9,10 @@
 	<Script file="ItemUtil.lua"/>
 	<Script file="CategoryList.lua"/>
 
+	<Script file="Tab_General.lua"/>
+	<Script file="Tab_Profiles.lua"/>
+	<Script file="Tab_About.lua"/>
+
 	<SippyCupButton name="SippyCup_SettingsCategoryListButtonTemplate" mixin="SippyCup_SettingsCategoryListButtonMixin" motionScriptsWhileDisabled="true" virtual="true">
 		<Size x="192" y="24"/>
 		<Layers>
@@ -37,6 +41,20 @@
 		</Layers>
 	</SippyCupButton>
 
+	<Button name="SippyCup_OptionFrameTemplate" virtual="true">
+		<Size x="320" y="24"/>
+		<Layers>
+			<Layer level="OVERLAY">
+				<FontString parentKey="Label" inherits="SippyCup_Font_Medium" justifyH="LEFT" justifyV="MIDDLE" maxLines="2" spacing="2">
+					<Color r="1" g="1" b="1"/>
+					<Size x="180" y="0"/>
+					<Anchors>
+						<Anchor point="LEFT"/>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+	</Button>
 	<Frame name="SippyCup_SettingsDividerTemplate" virtual="true">
 		<Size x="192" y="14"/>
 		<Layers>

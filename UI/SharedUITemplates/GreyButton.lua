@@ -21,10 +21,10 @@ function SippyCup_GreyButtonMixin:UpdateVisual()
 
 	if self.enabled and self.down then
 		--self.Text:SetPointsOffset(1.5, -1.5);
-		self.Text:SetPointsOffset(1.5, -1);
+		self.Text:SetPointsOffset(1.5, -1.5);
 	else
 		--self.Text:ClearPointsOffset();
-		self.Text:SetPointsOffset(0, 0.5);
+		self.Text:SetPointsOffset(0, 0);
 	end
 
 	if self.enabled and self.down then
