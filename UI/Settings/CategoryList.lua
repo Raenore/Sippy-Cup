@@ -279,11 +279,11 @@ function SippyCup_SettingsCategoryListMixin:SelectTab(tabKey)
 	end
 end
 
-function SippyCup_SettingsCategoryListMixin:RefreshCurrentTab()
+function SippyCup_SettingsCategoryListMixin:RefreshCurrentTab(fullUpdate)
 	if not self.currentTabInfo then return; end
 
 	if self.currentTabInfo.onRefresh then
-		self.currentTabInfo.onRefresh();
+		self.currentTabInfo.onRefresh(fullUpdate);
 	end
 end
 

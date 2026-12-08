@@ -27,7 +27,8 @@ local ItemDataByTab = {};
 local FilterFlags = {
 	showConsumable = true,
 	showToy = true,
-	ownedOnly = false,
+	enabledOnly = false, -- Disabling an item while this filter is ON will not make the item immediately disappear.
+	ownedOnly = false, -- Item count > 0 or owns the toy.
 };
 
 -- ============================================================================
@@ -69,6 +70,7 @@ end
 ---@field icon number|string?
 ---@field itemID number|table item ID(s)
 ---@field firstItemID number
+---@field auraID number
 ---@field preExpiration boolean?
 ---@field unrefreshable boolean?
 ---@field noAura boolean?
@@ -109,6 +111,7 @@ local function ConvertOptionDataToWidgetData(optionData)
 		icon = optionData.icon,
 		itemID = optionData.itemID,
 		firstItemID = GetFirstItemID(optionData.itemID),
+		auraID = auraID,
 		preExpiration = optionData.preExpiration,
 		unrefreshable = optionData.unrefreshable,
 		noAura = optionData.itemTrackable or optionData.spellTrackable,
@@ -268,12 +271,46 @@ function ItemUtil.GetDataForTab(tabKey)
 	return tabData;
 end
 
+local Database = SC.Database;
+
+---@param data SippyCupItemWidgetData
+local function IsItemEnabled(data)
+	return Database:GetProfileSetting(data.auraID, "enable");
+end
+
+---@param data SippyCupItemWidgetData
+local function IsConsumableOwned(data)
+	return data.firstItemID and GetItemCount(data.firstItemID) > 0;
+end
+
+---@param data SippyCupItemWidgetData
+local function IsToyOwned(data)
+	return data.firstItemID and PlayerHasToy(data.firstItemID);
+end
+
 ---Get a list of filtered item data.
 ---@param tabKey SippyCupItemTabKey
 ---@return SippyCupItemTabData
 function ItemUtil.GetFilteredDataForTab(tabKey)
 	local tabData = ItemUtil.GetDataForTab(tabKey);
 	if ItemUtil.IsAnyFilterApplied() then
+		local IsConsumableCriteriaMet, IsToyCriteriaMet;
+
+		if FilterFlags.ownedOnly and FilterFlags.enabledOnly then
+			function IsConsumableCriteriaMet(data)
+				return IsConsumableOwned(data) and IsItemEnabled(data);
+			end
+			function IsToyCriteriaMet(data)
+				return IsToyOwned(data) and IsItemEnabled(data);
+			end
+		elseif FilterFlags.ownedOnly then
+			IsConsumableCriteriaMet = IsConsumableOwned;
+			IsToyCriteriaMet = IsToyOwned;
+		elseif FilterFlags.enabledOnly then
+			IsConsumableCriteriaMet = IsItemEnabled;
+			IsToyCriteriaMet = IsItemEnabled;
+		end
+
 		---@type SippyCupItemTabData
 		local tbl = {
 			tabKey = tabKey,
@@ -283,11 +320,11 @@ function ItemUtil.GetFilteredDataForTab(tabKey)
 		local n = 0;
 
 		if FilterFlags.showConsumable and tabData.consumable then
-			if FilterFlags.ownedOnly then
+			if IsConsumableCriteriaMet then
 				local items = {};
 				local m = 0;
 				for _, data in ipairs(tabData.consumable) do
-					if data.firstItemID and GetItemCount(data.firstItemID) > 0 then
+					if IsConsumableCriteriaMet(data) then
 						m = m + 1;
 						items[m] = data;
 					end
@@ -301,11 +338,11 @@ function ItemUtil.GetFilteredDataForTab(tabKey)
 		end
 
 		if FilterFlags.showToy and tabData.toy then
-			if FilterFlags.ownedOnly then
+			if IsToyCriteriaMet then
 				local items = {};
 				local m = 0;
 				for _, data in ipairs(tabData.toy) do
-					if data.firstItemID and PlayerHasToy(data.firstItemID) then
+					if IsToyCriteriaMet(data) then
 						m = m + 1;
 						items[m] = data;
 					end
@@ -339,6 +376,7 @@ local FilterButtonLayout = {
 	{flag = "showConsumable", name = BAG_FILTER_CONSUMABLES},
 	{flag = "showToy", name = TOY_BOX},
 	{isDivider = true},
+	{flag = "enabledOnly", name = L.ENABLED_ITEMS_ONLY},
 	{flag = "ownedOnly", name = L.OWNED_ITEMS_ONLY},
 };
 
@@ -373,7 +411,7 @@ function ItemUtil.SetupFilterButton(dropdownButton)
 		FilterButton = dropdownButton;
 		FilterButton.ResetButton:SetScript("OnClick", function()
 			ItemUtil.ResetFilter();
-			NewSettings.SettingsFrame:RefreshCurrentTab();
+			NewSettings.SettingsFrame:RefreshCurrentTab(true);
 		end);
 	end
 
@@ -389,7 +427,7 @@ function ItemUtil.SetupFilterButton(dropdownButton)
 				local function SetChecked(checked)
 					FilterFlags[v.flag] = not FilterFlags[v.flag];
 					ItemUtil.UpdateFilterButton();
-					NewSettings.SettingsFrame:RefreshCurrentTab();
+					NewSettings.SettingsFrame:RefreshCurrentTab(true);
 				end
 
 				root:CreateCheckbox(v.name, GetChecked, SetChecked);

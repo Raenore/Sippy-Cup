@@ -334,13 +334,18 @@ local function ScrollToSearchResult(fromDataIndex, noInterpolation)
 end
 NewSettings.ScrollToSearchResult = ScrollToSearchResult;
 
-function ItemsTabInfo.onRefresh()
+function ItemsTabInfo.onRefresh(fullUpdate)
 	if currentTabKey and ItemsTab:IsShown() then
 		if ItemUtil.IsSearchMode() then
 			-- Do nothing for now
 		else
-			--ItemsTabInfo.onSelected(currentTabKey);
-			ItemsTab.ScrollBox:ReinitializeFrames();
+			if fullUpdate then
+				-- This updates the dataProvider. Required after changing a filter.
+				ItemsTabInfo.onSelected(currentTabKey);
+			else
+				-- This update the current view (like itme count)
+				ItemsTab.ScrollBox:ReinitializeFrames();
+			end
 		end
 	end
 end

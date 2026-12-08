@@ -20,8 +20,8 @@ function SettingsFrameMixin:SelectTab(tabKey)
 end
 
 ---Refresh the currently selected tab, triggering its "onRefresh".
-function SettingsFrameMixin:RefreshCurrentTab()
-	self.CategoryList:RefreshCurrentTab();
+function SettingsFrameMixin:RefreshCurrentTab(fullUpdate)
+	self.CategoryList:RefreshCurrentTab(fullUpdate);
 end
 
 function SettingsFrameMixin:OnShow()

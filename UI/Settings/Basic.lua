@@ -79,7 +79,8 @@ end
 function SippyCupTabInfo.onDeselected(newTabKey)
 end
 
-function SippyCupTabInfo.onRefresh()
+---@param fullUpdate boolean?
+function SippyCupTabInfo.onRefresh(fullUpdate)
 end
 
 ---Create a tabInfo to be used by `SippyCupSettingsCategoryList:AddTab()`

@@ -170,6 +170,7 @@ L = {
 	-- Search / Filter
 	NO_MATCH_ALERT = "No matches found",
 	OWNED_ITEMS_ONLY = "Owned Only",
+	ENABLED_ITEMS_ONLY = "Enabled Only",
 	FILTER_DISABLED_DURING_SEARCH = "The filter is disabled while searching.";
 
 	-- Instruction
