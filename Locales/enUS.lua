@@ -162,6 +162,10 @@ L = {
 	OPTIONS_PROFILES_DELETEPROFILE_CONFIRM = "Are you sure you want to permanently delete the profile '%s'?",
 	OPTIONS_PROFILES_RENAMEPROFILE_NAME = "Rename Profile",
 	OPTIONS_PROFILES_RENAMEPROFILE_DESC = "Choose a new name for the current profile.",
+
+	-- About Tab
+	ABOUT_TITLE = "About",
+	ADDONINFO_VERSION = "|cnNORMAL_FONT_COLOR:Version:|r %s",
 };
 
 ---@class SC.L : SC.Locale.enUS, SC.Localization
