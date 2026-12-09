@@ -35,7 +35,7 @@ local function ItemSwitch_Init(button, elementData)
 	button:SetOption(elementData.optionData);
 end
 
-local function ItemSwitch_Reset(pool, button)
+local function ItemFrame_Reset(pool, button)
 	HideAndClearAnchors(button);
 end
 
@@ -55,7 +55,7 @@ local function CategoryHeader_Reset(pool, header)
 end
 
 local Templates = {
-	ITEM_FRAME = { template = "SippyCup_SettingsItemFrameTemplate", initFunc = ItemSwitch_Init, resetFunc = ItemSwitch_Reset },
+	ITEM_FRAME = { template = "SippyCup_SettingsItemFrameTemplate", initFunc = ItemSwitch_Init, resetFunc = ItemFrame_Reset },
 	CATEGORY_HEADER = { template = "SippyCup_SettingsDividerTemplate", initFunc = CategoryHeader_Init, resetFunc = CategoryHeader_Reset },
 };
 
@@ -67,6 +67,21 @@ local FullWidthTemplateKeySet = {
 
 
 local ItemsTab;
+
+local function ItemsTab_OnShow(self)
+	self:RegisterEvent("BAG_UPDATE_DELAYED");
+end
+
+local function ItemsTab_OnHide(self)
+	self:UnregisterEvent("BAG_UPDATE_DELAYED");
+end
+
+local function ItemsTab_OnEvent(self, event, ...)
+	if event == "BAG_UPDATE_DELAYED" then
+		ItemsTab:RefreshItems();
+	end
+end
+
 
 ---We will override the tabName to Appearance/Effect/... later
 local ItemsTabInfo = NewSettings.CreateTabInfo("Items", L.OPTIONS_GENERAL_HEADER);
@@ -180,6 +195,14 @@ function ItemsTabInfo.onInit(container)
 		NoMatchAlert:SetShown(#elements <= 0);
 	end
 
+	function ItemsTab:RefreshItems()
+		ScrollBox:ForEachFrame(function(frame)
+			if frame.RefreshState then
+				frame:RefreshState();
+			end
+		end);
+	end
+
 	-- Create Header Widgets
 	local TopBar = container:GetParent().TopBar;
 	local frameLevel = TopBar:GetFrameLevel() + 10;
@@ -212,6 +235,12 @@ function ItemsTabInfo.onInit(container)
 	function SearchBox:OnSearchTextChanged()
 		NewSettings.ShowItemsByKeyword(SearchBox:GetText());
 	end
+
+	-- ItemsTab listen to certain events to update item count and toy collection status.
+	ItemsTab:SetScript("OnShow", ItemsTab_OnShow);
+	ItemsTab:SetScript("OnHide", ItemsTab_OnHide);
+	ItemsTab:SetScript("OnEvent", ItemsTab_OnEvent);
+	ItemsTab_OnShow(ItemsTab);
 end
 
 local currentTabKey;
@@ -343,8 +372,8 @@ function ItemsTabInfo.onRefresh(fullUpdate)
 				-- This updates the dataProvider. Required after changing a filter.
 				ItemsTabInfo.onSelected(currentTabKey);
 			else
-				-- This update the current view (like itme count)
-				ItemsTab.ScrollBox:ReinitializeFrames();
+				-- This update the current view (like item count)
+				ItemsTab:RefreshItems();
 			end
 		end
 	end
