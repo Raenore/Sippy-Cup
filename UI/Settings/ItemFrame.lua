@@ -230,6 +230,7 @@ end
 
 ---This is the icon, track, and name
 ---@class SippyCupItemFrame:Frame
+---@field backGlowAlpha number The alpha of the BackGlow texture (hinting the item is enabled)
 ---@field IconFrame SippyCupIconFrame
 ---@field IconTray SippyCupIconTray
 ---@field ClickableArea Button
@@ -243,6 +244,8 @@ end
 SippyCup_SettingsItemFrameMixin = {};
 
 function SippyCup_SettingsItemFrameMixin:OnLoad()
+	self.backGlowAlpha = 0.15;
+
 	self:SetSize(216, 84);
 	self.Track:SetTexture(NewSettings.GetTextureFile("SettingsUI.png"));
 	self.Track:SetPoint("CENTER", self, "BOTTOM", 0, 21);
@@ -308,6 +311,7 @@ function SippyCup_SettingsItemFrameMixin:SetChecked(checked)
 	if checked then
 		self.IconFrame:SetPoint("CENTER", self.Track, "CENTER", 15, 0);
 		self.BackGlow:Show();
+		self.BackGlow:SetAlpha(self.backGlowAlpha);
 	else
 		self.IconFrame:SetPoint("CENTER", self.Track, "CENTER", -15, 0);
 		self.BackGlow:Hide();
@@ -384,8 +388,14 @@ function SippyCup_SettingsItemFrameMixin:SetSliderValue(value, ignoreStepForPosi
 
 	self.valuePercentage = percentage;
 	self.IconFrame:SetPoint("CENTER", self.Track, "CENTER", -39 + 78 * percentage, 0);
-	self.BackGlow:SetShown(effectiveValue > 0);
 	self.StackText:SetText(effectiveValue);
+
+	self.BackGlow:SetShown(effectiveValue > 0);
+	local alphaMultiplier = percentage / 0.5;
+	if alphaMultiplier > 1 then
+		alphaMultiplier = 1;
+	end
+	self.BackGlow:SetAlpha(self.backGlowAlpha * alphaMultiplier);
 
 	if effectiveValue > 0 then
 		self.StackText:SetTextColor(0.88, 0.88, 0.88);
