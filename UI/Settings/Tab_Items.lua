@@ -232,9 +232,12 @@ function ItemsTabInfo.onInit(container)
 	SearchBox:SetMaxLetters(32);
 	SearchBox:SetFrameLevel(frameLevel);
 
-	function SearchBox:OnSearchTextChanged()
-		NewSettings.ShowItemsByKeyword(SearchBox:GetText());
-	end
+	-- Delay by one frame to avoid triggering OnTextChanged when the editbox is created.
+	RunNextFrame(function()
+		function SearchBox:OnSearchTextChanged()
+			NewSettings.ShowItemsByKeyword(SearchBox:GetText());
+		end
+	end);
 
 	-- ItemsTab listen to certain events to update item count and toy collection status.
 	ItemsTab:SetScript("OnShow", ItemsTab_OnShow);
