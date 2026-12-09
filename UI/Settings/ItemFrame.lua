@@ -455,8 +455,8 @@ function SippyCup_SettingsItemFrameMixin:SetOption(widgetData)
 	self.set = widgetData.set;
 	self.optionType = widgetData.dataType;
 	self.IconTray:Wipe();
-	self:RefreshState();
 	self.IconTray:SetLegenden(widgetData);
+	self:RefreshState();
 	self.IconTray:Layout();
 end
 

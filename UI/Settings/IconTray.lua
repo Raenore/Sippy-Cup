@@ -96,7 +96,8 @@ function SippyCup_SettingsIconTrayMixin:SetItemCount(count)
 	if count and count > 0 then
 		local iconFrame = self.itemCountWidget;
 		if not iconFrame then
-			iconFrame = self:AcquireAndSetIconFrame(832/1024, 864/1024, 0, 32/1024) -- Bag
+			iconFrame = self:AcquireAndSetIconFrame(0, 832/1024, 864/1024, 0, 32/1024) -- Bag
+			iconFrame.legendaType = "count";
 			self.itemCountWidget = iconFrame;
 		end
 		iconFrame.isLegenda = nil;
@@ -113,12 +114,20 @@ function SippyCup_SettingsIconTrayMixin:SetItemCount(count)
 end
 
 ---`left, right, top, bottom` are the texture coords
-function SippyCup_SettingsIconTrayMixin:AcquireAndSetIconFrame(left, right, top, bottom, isLegenda, enableMouseMotion)
+---@param uiOrder number Affect sorting.
+---@param left number texCoord
+---@param right number textCoord
+---@param top number textCoord
+---@param bottom number textCoord
+---@param isLegenda boolean? True for legends. False for item count.
+---@param enableMouseMotion boolean? Only the legends on the top bar respond to mouse over.
+function SippyCup_SettingsIconTrayMixin:AcquireAndSetIconFrame(uiOrder, left, right, top, bottom, isLegenda, enableMouseMotion)
 	if not self.activeObjects then
 		self.activeObjects = {};
 	end
 	local iconFrame = self.iconFramePool:Acquire();
 	table.insert(self.activeObjects, iconFrame);
+	iconFrame.uiOrder = uiOrder;
 	iconFrame.Icon:SetTexCoord(left, right, top, bottom);
 	iconFrame.isLegenda = isLegenda;
 	if isLegenda then
@@ -128,35 +137,47 @@ function SippyCup_SettingsIconTrayMixin:AcquireAndSetIconFrame(left, right, top,
 	end
 	iconFrame:Show();
 	iconFrame:EnableMouseMotion(enableMouseMotion or false);
+	self.orderDirty = true;
 	return iconFrame;
 end
 
 ---@param widgetData SippyCupItemWidgetData
 function SippyCup_SettingsIconTrayMixin:SetLegenden(widgetData, enableMouseMotion)
 	if widgetData.preExpiration then
-		local iconFrame = self:AcquireAndSetIconFrame(864/1024, 896/1024, 0, 32/1024, true, enableMouseMotion); -- Refresh
+		local iconFrame = self:AcquireAndSetIconFrame(1, 864/1024, 896/1024, 0, 32/1024, true, enableMouseMotion); -- Refresh
 		iconFrame.legendaType = "preExpiration";
+
 	end
 	if widgetData.unrefreshable then
-		local iconFrame = self:AcquireAndSetIconFrame(896/1024, 928/1024, 0, 32/1024, true, enableMouseMotion); -- X
+		local iconFrame = self:AcquireAndSetIconFrame(2, 896/1024, 928/1024, 0, 32/1024, true, enableMouseMotion); -- X
 		iconFrame.legendaType = "unrefreshable";
 	end
 	if widgetData.stacks then
-		local iconFrame = self:AcquireAndSetIconFrame(928/1024, 960/1024, 0, 32/1024, true, enableMouseMotion); -- +
+		local iconFrame = self:AcquireAndSetIconFrame(3, 928/1024, 960/1024, 0, 32/1024, true, enableMouseMotion); -- +
 		iconFrame.legendaType = "stacks";
 	end
 	if widgetData.noAura and not widgetData.cooldownMismatch then
-		local iconFrame = self:AcquireAndSetIconFrame(960/1024, 992/1024, 0, 32/1024, true, enableMouseMotion); -- -
+		local iconFrame = self:AcquireAndSetIconFrame(4, 960/1024, 992/1024, 0, 32/1024, true, enableMouseMotion); -- -
 		iconFrame.legendaType = "noAura";
 	end
 	if widgetData.cooldownMismatch then
-		local iconFrame = self:AcquireAndSetIconFrame(992/1024, 1, 0, 32/1024, true, enableMouseMotion); -- ≠
+		local iconFrame = self:AcquireAndSetIconFrame(5, 992/1024, 1, 0, 32/1024, true, enableMouseMotion); -- ≠
 		iconFrame.legendaType = "cooldownMismatch";
 	end
 end
 
+local function SortFunc_IconUIOrder(l, r)
+	return l.uiOrder < r.uiOrder;
+end
+
 function SippyCup_SettingsIconTrayMixin:Layout()
 	if not self.activeObjects then return; end
+
+	if self.orderDirty then
+		self.orderDirty = nil;
+		table.sort(self.activeObjects, SortFunc_IconUIOrder);
+	end
+
 	local totalWidth = 0;
 	local extraSpacing = 0;
 	for _, iconFrame in ipairs(self.activeObjects) do
