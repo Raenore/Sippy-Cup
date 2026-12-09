@@ -82,6 +82,7 @@ L = {
 	OPTIONS_GENERAL_POPUPS_SHOW_AURA_ICON = "Show Aura Icon",
 	OPTIONS_GENERAL_POPUPS_SHOW_AURA_ICON_DESC = "Toggles showing the aura's icon on the right side of the popup, separate from the consumable/toy's own icon on the left.|n|nA consumable/toy's link doesn't always represent the aura it actually grants, so this can help confirm the effect that's really being tracked.|n|n|cnWARNING_FONT_COLOR:Disabled by default.|r",
 	OPTIONS_GENERAL_POPUPS_ALERT_SOUND_DESC = "Choose the sound to play when a reminder popup appears.",
+	OPTIONS_GENERAL_POPUPS_ALERT_SOUND_TEST = "Play"; -- Play the sound without selecting it.
 	OPTIONS_GENERAL_POPUPS_SOUND_ENABLE = "Play Sound",
 	OPTIONS_GENERAL_POPUPS_SOUND_ENABLE_DESC = "Toggles playing a sound when a reminder popup appears.",
 	OPTIONS_GENERAL_POPUPS_FLASHTASKBAR_ENABLE = "Flash Taskbar",

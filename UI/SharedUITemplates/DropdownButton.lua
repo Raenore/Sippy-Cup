@@ -212,6 +212,9 @@ function SippyCup_DropdownButtonMixin:SetData(data)
 			end
 		end
 
+		-- Show Play on the right when choosing a sound (Assuming the every entry is about sound).
+		local showPlayButton = data.showPlayButton;
+
 		for _, entry in ipairs(entries) do
 			local label, value, desc, getter, setter, disabled = entry[1], entry[2], entry[3], entry[4], entry[5], entry[6];
 			local dropdownButton;
@@ -259,6 +262,23 @@ function SippyCup_DropdownButtonMixin:SetData(data)
 					-- Perhaps one day, this is the Block/Cancel button
 					-- local cancelButton = MenuTemplates.AttachAutoHideCancelButton(button);
 					-- cancelButton:SetPoint("RIGHT", gearButton, "LEFT", -3, 0);
+				end);
+			elseif showPlayButton and value ~= "None" then
+				dropdownButton:AddInitializer(function(button, description, menu)
+					local buttonSize = 20;
+					local playButton = MenuTemplates.AttachUtilityButton(button, SC.NewSettings.GetTextureFile("PlayButton"), buttonSize, buttonSize);
+					MenuTemplates.SetUtilityButtonLockedEnabledState(playButton, true);
+					MenuTemplates.SetUtilityButtonAnchor(playButton, MenuVariants.GearButtonAnchor, button);
+					MenuTemplates.SetUtilityButtonClickHandler(playButton, function()
+						local SharedMedia = LibStub("LibSharedMedia-3.0");
+						local soundPath = SharedMedia:Fetch("sound", value);
+						if soundPath then
+							PlaySoundFile(soundPath, "Master");
+						end
+					end);
+					MenuUtil.HookTooltipScripts(playButton, function(tooltip)
+						GameTooltip_SetTitle(tooltip, L.OPTIONS_GENERAL_POPUPS_ALERT_SOUND_TEST);
+					end);
 				end);
 			end
 		end

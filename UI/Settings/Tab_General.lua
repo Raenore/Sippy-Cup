@@ -300,6 +300,7 @@ local AlertSound = {
 		label = SOUND,
 		tooltip = L.OPTIONS_GENERAL_POPUPS_ALERT_SOUND_DESC,
 		values = soundList,
+		showPlayButton = true,
 		disabled = function()
 			return not SC.Database:GetGlobalSetting("AlertSound");
 		end,
